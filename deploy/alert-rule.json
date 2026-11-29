@@ -1,0 +1,57 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "ruleName": { "type": "string" },
+    "location": { "type": "string" },
+    "workspaceId": { "type": "string" },
+    "actionGroupId": { "type": "string" },
+    "query": { "type": "string" }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Insights/scheduledQueryRules",
+      "apiVersion": "2021-08-01",
+      "name": "[parameters('ruleName')]",
+      "location": "[parameters('location')]",
+      "kind": "LogAlert",
+      "properties": {
+        "displayName": "[parameters('ruleName')]",
+        "description": "CloudSentinel: any access to the honeytoken decoy container (Azure port of the CloudWatch subscription filter honeytoken-trigger).",
+        "severity": 1,
+        "enabled": true,
+        "scopes": [ "[parameters('workspaceId')]" ],
+        "evaluationFrequency": "PT1M",
+        "windowSize": "PT5M",
+        "skipQueryValidation": true,
+        "autoMitigate": false,
+        "criteria": {
+          "allOf": [
+            {
+              "query": "[parameters('query')]",
+              "timeAggregation": "Count",
+              "dimensions": [
+                { "name": "CallerIpAddress", "operator": "Include", "values": [ "*" ] },
+                { "name": "OperationName", "operator": "Include", "values": [ "*" ] },
+                { "name": "AuthenticationType", "operator": "Include", "values": [ "*" ] },
+                { "name": "ObjectKey", "operator": "Include", "values": [ "*" ] },
+                { "name": "UserAgentHeader", "operator": "Include", "values": [ "*" ] },
+                { "name": "EventTime", "operator": "Include", "values": [ "*" ] }
+              ],
+              "operator": "GreaterThan",
+              "threshold": 0,
+              "failingPeriods": {
+                "numberOfEvaluationPeriods": 1,
+                "minFailingPeriodsToAlert": 1
+              }
+            }
+          ]
+        },
+        "actions": {
+          "actionGroups": [ "[parameters('actionGroupId')]" ]
+        }
+      }
+    }
+  ]
+}
+

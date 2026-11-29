@@ -1,0 +1,45 @@
+{
+  "schemaId": "azureMonitorCommonAlertSchema",
+  "data": {
+    "essentials": {
+      "alertId": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.AlertsManagement/alerts/11111111-1111-1111-1111-111111111111",
+      "alertRule": "honeytoken-trigger",
+      "severity": "Sev1",
+      "signalType": "Log",
+      "monitorCondition": "Fired",
+      "monitoringService": "Log Alerts V2",
+      "alertTargetIDs": ["/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/cloudsentinel-rg/providers/microsoft.operationalinsights/workspaces/honeytoken-logs"],
+      "firedDateTime": "2026-11-27T10:15:30.000Z",
+      "essentialsVersion": "1.0",
+      "alertContextVersion": "1.0"
+    },
+    "alertContext": {
+      "conditionType": "LogQueryCriteria",
+      "condition": {
+        "windowSize": "PT5M",
+        "allOf": [
+          {
+            "searchQuery": "StorageBlobLogs | where ObjectKey startswith ...",
+            "metricMeasureColumn": null,
+            "targetResourceTypes": "['Microsoft.OperationalInsights/workspaces']",
+            "operator": "GreaterThan",
+            "threshold": "0",
+            "timeAggregation": "Count",
+            "dimensions": [
+              { "name": "CallerIpAddress", "value": "185.220.101.45:51234" },
+              { "name": "OperationName", "value": "GetBlob" },
+              { "name": "AuthenticationType", "value": "SAS" },
+              { "name": "ObjectKey", "value": "/devstoreaccount1/honey-leaked-credentials/credentials.json" },
+              { "name": "UserAgentHeader", "value": "azsdk-python-storage-blob/12.x Python/3.12 (Windows-11)" },
+              { "name": "EventTime", "value": "2026-11-27T10:14:02.123Z" }
+            ],
+            "metricValue": 1,
+            "failingPeriods": { "numberOfEvaluationPeriods": 1, "minFailingPeriodsToAlert": 1 }
+          }
+        ],
+        "windowStartTime": "2026-11-27T10:10:30.000Z",
+        "windowEndTime": "2026-11-27T10:15:30.000Z"
+      }
+    }
+  }
+}
